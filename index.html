@@ -91,6 +91,46 @@
     </div>
   </section>
 
+    <!-- İLHAM TAKVİMİ -->
+  <section class="container sec" style="padding-top:0;">
+    <style>
+      @font-face { font-family:'Marcellus'; font-display:swap; src:url(/takvim/font/marcellus-latin-ext-400-normal.woff2) format('woff2'); unicode-range:U+100-130,U+132-2AF; }
+      @font-face { font-family:'Marcellus'; font-display:swap; src:url(/takvim/font/marcellus-latin-400-normal.woff2) format('woff2'); unicode-range:U+0-FF,U+131,U+2000-206F; }
+      .mini-takvim { position:relative; display:block; width:240px; height:360px; margin:0 auto; border-radius:6px; background:#004aad url(/takvim/img/on-yuz.webp) 0 0/100% 100%; box-shadow:rgba(43,38,32,.2) 0 10px 26px; font-family:'Marcellus',Georgia,serif; transition:transform .25s ease; }
+      .mini-takvim:hover { transform:translateY(-4px); }
+      .mini-takvim span { position:absolute; left:50.75%; transform:translate(-50%,-50%); white-space:nowrap; line-height:1; color:#ffefb8; }
+      .mini-takvim .ust { top:21%; font-size:17px; }
+      .mini-takvim .orta { top:44.5%; font-size:58px; }
+      .mini-takvim .alt { top:69.5%; font-size:15px; }
+      .mini-takvim.basladi .orta { font-size:100px; }
+      .mini-takvim.basladi .alt { font-size:17px; }
+      @media (prefers-reduced-motion:reduce) { .mini-takvim { transition:none; } }
+    </style>
+    <div class="sec-head">
+      <span class="tag">İlham Takvimi</span>
+      <h2>Her güne bir ilham</h2>
+      <p>Her güne ilham veren bir sanatçı ve yazıya davet içerir.</p>
+    </div>
+    <a class="mini-takvim" id="mini-takvim" href="/takvim/" aria-label="İlham Takvimi’ni aç">
+      <span class="ust">İlham Takvimi</span>
+      <span class="orta">2027</span>
+      <span class="alt">İlk yaprak 1 Ocak’ta</span>
+    </a>
+    <div class="shelf-foot"><a class="btn btn-ghost" href="/takvim/">Takvimi aç</a></div>
+    <script>
+      (function () {
+        var t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
+        if (t < '2027-01-01') return;
+        var k = document.getElementById('mini-takvim'), d = new Date(t + 'T00:00:00Z');
+        function yaz(sinif, metin) { k.querySelector(sinif).textContent = metin; }
+        function ad(secenek) { secenek.timeZone = 'UTC'; return new Intl.DateTimeFormat('tr-TR', secenek).format(d); }
+        k.classList.add('basladi');
+        yaz('.ust', ad({ month: 'long' }).toLocaleUpperCase('tr-TR') + ' ' + t.slice(0, 4));
+        yaz('.orta', t.slice(8));
+        yaz('.alt', ad({ weekday: 'long' }));
+      })();
+    </script>
+  </section>
   <!-- İLHAM ALDIĞIM GEZİLER VE NOTLARIM -->
   <section class="container sec" style="padding-top:0;">
     <div class="sec-head">

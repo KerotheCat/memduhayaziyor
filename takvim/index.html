@@ -53,12 +53,20 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .arka img.sol{float:left;width:42%;margin:.3em 1.1em .8em 0}
 .arka img.dar{width:29%;margin-top:-2.6em}
 .arka img.kapak{width:34%;box-shadow:0 3px 10px #0005}
+.arka img.tam{float:none;display:block;width:100%;margin:.2em 0 .7em}
 .arka img.genis{width:50%;margin-top:.3em}
 .arka section{display:flow-root}
 @media(max-width:480px){.arka img.genis{float:none;display:block;width:100%;margin:0 0 .7em}.arka img.dar{width:34%;margin-top:.3em}.arka section p{hyphens:auto}}
 textarea{display:block;width:100%;min-height:7em;margin-top:.6em;padding:.6em .7em;font:inherit;color:inherit;background:#fffaf0b3;border:1px solid #004aad80;border-radius:4px;resize:vertical}
 .not{font-size:.82em;margin-top:.35em!important}
 .kaynak{margin-top:1.4em!important}
+.dize{white-space:pre-line;font-style:italic;margin-top:.5em!important;hyphens:manual!important}
+.alinti{font-size:1.2em;line-height:1.5;font-style:italic;hyphens:manual!important}
+.imza{margin-top:.6em!important;font-weight:700}
+.imza i{font-weight:400}
+.dinle{margin-top:.8em;padding:.55em 1.2em;font:inherit;color:#004aad;background:#fffaf0b3;border:1px solid #004aad;border-radius:999px;cursor:pointer}
+.dinle:hover{color:#fff3cf;background:#004aad}
+.sarki iframe{display:block;width:100%;margin-top:.8em;border:0;border-radius:12px}
 .kaynak a{color:inherit}
 .geri{margin-top:1.6em;padding:.6em 1.1em;font:inherit;color:#fff3cf;background:#004aad;border:0;border-radius:4px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.kopuyor .on{animation-duration:.01s}}
@@ -113,11 +121,25 @@ function yaprak(t){
   const g = ICERIK[t.slice(5)];
   $('arka').innerHTML = '<p class="tarih">' + tam + '</p>' + (g
     ? g.bolumler.map(b => `<section><h2>${b.baslik}</h2>${b.gorsel ? `<img src="${b.gorsel}" alt="${b.alt || ''}" class="${b.yer || ''}">` : ''}<p>${b.metin}</p></section>`).join('')
+      + (g.siir ? `<section class="siir"><h2>Günün şiiri</h2><p><b>${g.siir.ad}</b></p><p class="dize">${g.siir.metin}</p><p class="imza">${g.siir.sair}</p></section>` : '')
+      + (g.soz ? `<section class="soz"><h2>Günün sözü</h2><p class="alinti">“${g.soz.metin}”</p><p class="imza">${g.soz.kisi}${g.soz.eser ? ', <i>' + g.soz.eser + '</i>' : ''}</p></section>` : '')
+      + (g.sarki ? `<section class="sarki"><h2>Günün şarkısı</h2><p><b>${g.sarki.ad}</b>, ${g.sarki.sanatci}</p>${g.sarki.not ? `<p>${g.sarki.not}</p>` : ''}<button class="dinle" type="button">▶ Dinle</button><p class="not">Çalar Spotify’dan yüklenir.</p></section>` : '')
       + (g.yaz ? `<section><h2><label for="yazi">Benimle yaz</label></h2><p><i>${g.yaz}</i></p><textarea id="yazi" placeholder="Devamını siz yazın"></textarea><p class="not">Yazdıklarınız yalnızca bu tarayıcıda saklanır.</p></section>` : '')
     + (g.kaynak ? `<p class="not kaynak">${g.kaynak}</p>` : '')
     : '<h2>Bu yaprak hazırlanıyor</h2><p>Bugünün içeriği yakında burada olacak.</p>')
     + '<button class="geri" type="button">Takvime dön</button>';
   $('arka').querySelector('.geri').onclick = kapat;
+  const dinle = $('arka').querySelector('.dinle');
+  if (dinle) dinle.onclick = () => {
+    const no = (g.sarki.link.match(/track[\/:]([A-Za-z0-9]{22})/) || [])[1];
+    if (!no) return;
+    const c = document.createElement('iframe');
+    c.src = 'https://open.spotify.com/embed/track/' + no;
+    c.title = 'Spotify çalar: ' + g.sarki.ad;
+    c.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    c.height = 152;
+    dinle.replaceWith(c);
+  };
   const y = $('yazi');
   if (y){
     try { y.value = localStorage.getItem('takvim-' + t) || ''; } catch(e){}
@@ -131,7 +153,7 @@ function ac(){
     kutu.className = 'takvim acik'; $('arka').focus({ preventScroll:true });
   }, { once:true });
 }
-function kapat(){ kutu.className = 'takvim'; tik(); $('on').focus(); scrollTo(0,0); }
+function kapat(){ kutu.className = 'takvim'; yaprak(acikGun); /* şarkı durur */ tik(); $('on').focus(); scrollTo(0,0); }
 function tik(){
   const t = bugun();
   if (t !== acikGun && kutu.className === 'takvim') yaprak(t); // gece yarısı değişir; açık sayfayı bölmez
